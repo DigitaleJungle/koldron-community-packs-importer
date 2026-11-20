@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "community-packs-importer",
+  "name": "Community packs importer",
+  "version": "1.0.0",
+  "license": "MPL-2.0",
+  "permissions": ["packs:read", "packs:write", "files:read"],
+  "settings": { "section": "rules", "entry": "ui/settings.html" }
+}
