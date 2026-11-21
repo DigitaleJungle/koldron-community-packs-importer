@@ -76,23 +76,10 @@ body {
   accent-color: var(--color-accent);
 }
 
-.book .name,
-.pack .name {
+.book .name {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.pack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-}
-
-.pack.confirm {
-  padding: var(--space-2) 0;
 }
 
 .report {

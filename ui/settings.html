@@ -12,7 +12,11 @@
     <div id="panel" class="settings">
       <h2 class="title">Community packs importer</h2>
       <div class="row">
-        <button type="button" id="import" class="btn">Import…</button>
+        <button type="button" id="import" class="btn">Add…</button>
+        <span id="start-group" class="row" hidden>
+          <button type="button" id="start" class="btn primary">Import selected</button>
+          <span id="count" class="muted" aria-live="polite"></span>
+        </span>
         <span id="status" class="muted" role="status"></span>
         <button type="button" id="cancel" class="btn small" hidden>Cancel</button>
       </div>
@@ -27,10 +31,6 @@
           <button type="button" id="deselect-all" class="btn small">Deselect all</button>
         </div>
         <div id="books" class="settings-list"></div>
-        <div class="row">
-          <button type="button" id="start" class="btn primary">Import selected</button>
-          <span id="count" class="muted" aria-live="polite"></span>
-        </div>
       </section>
 
       <section id="results" aria-labelledby="results-title" hidden>
@@ -38,11 +38,6 @@
         <ul id="report" class="report"></ul>
       </section>
 
-      <section aria-labelledby="installed-title">
-        <h3 id="installed-title" class="subheading">Imported books</h3>
-        <p id="none" class="muted" hidden>None yet.</p>
-        <ul id="installed" class="settings-list"></ul>
-      </section>
     </div>
   </body>
 </html>

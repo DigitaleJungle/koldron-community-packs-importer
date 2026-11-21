@@ -36,7 +36,6 @@ let running = null;
 let working = false;
 let cancellable = false;
 let cancelled = false;
-let removing = null;
 
 class Cancelled extends Error {}
 
@@ -48,6 +47,26 @@ function showError(e) {
   $("error").hidden = !e;
 }
 const status = (text) => ($("status").textContent = text);
+
+// --- Progress in the books' own rows in Settings → Rules (packs.setProgress) -------------------------------------
+
+/** What each pack's row shows now, by pack id, so the same text isn't sent again. */
+const shown = new Map();
+
+/** Shows `text` (and a bar at `fraction`, 0–1, or moving when null) in the rows of these books. */
+function progressOn(books, text, fraction = null) {
+  for (const { id, name } of books) {
+    if (shown.get(id) === text) continue;
+    shown.set(id, text);
+    call("packs.setProgress", id, { name, fraction, text }).catch(() => {}); // only a display: the import goes on
+  }
+}
+
+function progressOff(ids = [...shown.keys()]) {
+  for (const id of ids) if (shown.delete(id)) call("packs.setProgress", id, null).catch(() => {});
+}
+
+const booksOf = (sources) => sources.map((s) => ({ id: packIdOf(s.id), name: s.name }));
 
 // --- The worker ---------------------------------------------------------------------------------------------------
 
@@ -107,6 +126,7 @@ async function busy(action, canCancel = true) {
       showError(e);
     }
   } finally {
+    progressOff();
     working = false;
     $("keep-open").hidden = true;
     render();
@@ -118,9 +138,10 @@ async function busy(action, canCancel = true) {
 async function pick() {
   const files = await call("files.open", ["gz"]).catch((e) => (showError(e), null));
   if (!files?.length) return;
+  await refreshInstalled().catch(() => {}); // a pack removed in the Rules list meanwhile
   picked = null;
   imageFiles = [];
-  $("choose").hidden = true;
+  $("choose").hidden = $("start-group").hidden = true;
   await busy(async () => {
     const found = [];
     for (const file of files) {
@@ -138,7 +159,7 @@ async function pick() {
     const ids = new Set(picked.sources.map((s) => s.id));
     selected = new Set([...saved.choice, ...picked.sources.filter((s) => packOf(s.id)).map((s) => s.id)].filter((id) => ids.has(id)));
     $("filter").value = "";
-    $("choose").hidden = false;
+    $("choose").hidden = $("start-group").hidden = false;
   });
 }
 
@@ -161,7 +182,10 @@ function addReport(name, { counts, skipped, error, lines = [] }) {
 async function importSelected() {
   if (!picked || !selected.size || working) return;
   const sources = picked.sources.filter((s) => selected.has(s.id));
+  const books = booksOf(sources);
   saved.choice = [...selected];
+  // The result takes the place of the book list.
+  $("choose").hidden = $("start-group").hidden = true;
   $("report").replaceChildren();
   let step = null;
   await busy(async () => {
@@ -172,14 +196,23 @@ async function importSelected() {
         read,
         progress: (p) => {
           step = p;
-          status(p.step === "read" ? `Reading data… ${percent.format(p.fraction)}` : `Converting ${p.name} (${number.format(p.at)} of ${number.format(p.of)})`);
+          if (p.step === "read") {
+            status(`Reading data… ${percent.format(p.fraction)}`);
+            progressOn(books, `Reading data… ${percent.format(p.fraction)}`, p.fraction);
+          } else {
+            status(`Converting ${p.name} (${number.format(p.at)} of ${number.format(p.of)})`);
+            progressOn(books.slice(p.at - 1, p.at), "Converting…");
+            progressOn(books.slice(p.at), "Waiting", 0);
+          }
         },
         install: async ({ source, built }) => {
           if (!built) {
+            progressOff([packIdOf(source.id)]);
             addReport(source.name, { lines: ["Nothing the app can show."] });
             return null;
           }
           status(`Installing ${source.name} (${number.format(step?.at ?? 1)} of ${number.format(step?.of ?? 1)})`);
+          progressOn(booksOf([source]), "Installing…");
           try {
             const pack = await call("packs.install", built.pack);
             saved.packs[pack.id] = { source: source.id, images: built.images };
@@ -189,6 +222,7 @@ async function importSelected() {
             addReport(source.name, { ...built.report, counts: null, error: String(e?.message ?? e) });
           }
           await refreshInstalled();
+          progressOff([packIdOf(source.id)]);
           return null;
         },
       },
@@ -208,12 +242,17 @@ async function importImages() {
       wanted.set(key, [...(wanted.get(key) ?? []), { pack: p.id, path: to }]);
     }
   if (!wanted.size) return addReport("Images", { lines: ["No imported book has images."] });
+  const ids = new Set([...wanted.values()].flat().map((w) => w.pack));
+  const books = installed.filter((p) => ids.has(p.id)).map((p) => ({ id: p.id, name: p.name }));
   for (const file of imageFiles) {
     const r = await job(
       { type: "images", file, wanted: [...wanted] },
       {
         read,
-        progress: (p) => status(`Reading ${file.name}… ${percent.format(p.fraction)}`),
+        progress: (p) => {
+          status(`Reading ${file.name}… ${percent.format(p.fraction)}`);
+          progressOn(books, `Adding images… ${percent.format(p.fraction)}`, p.fraction);
+        },
         putImages: ({ pack, files }) => call("packs.putImages", pack, files),
       },
     );
@@ -269,46 +308,10 @@ function renderBooks() {
   renderCount();
 }
 
-function renderInstalled() {
-  $("installed").replaceChildren(
-    ...installed.map((p) => {
-      if (removing === p.id) {
-        const keep = el("button", { type: "button", className: "btn small", textContent: "Keep" });
-        keep.onclick = () => {
-          removing = null;
-          render();
-          $(`remove-${p.id}`)?.focus();
-        };
-        const remove = el("button", { type: "button", className: "btn small danger", textContent: "Remove" });
-        remove.onclick = () =>
-          busy(async () => {
-            await call("packs.remove", p.id);
-            delete saved.packs[p.id];
-            removing = null;
-            await save();
-            await refreshInstalled();
-            $("import").focus();
-          }, false);
-        queueMicrotask(() => keep.focus());
-        return el("li", { className: "pack confirm" }, el("span", { className: "name", textContent: `Remove ${p.name} and its images?` }), keep, remove);
-      }
-      const x = el("button", { type: "button", className: "btn small", id: `remove-${p.id}`, textContent: "Remove", disabled: working });
-      x.setAttribute("aria-label", `Remove ${p.name}`);
-      x.onclick = () => {
-        removing = p.id;
-        render();
-      };
-      return el("li", { className: "pack" }, el("span", { className: "name", textContent: p.name }), el("span", { className: "muted", textContent: p.version }), x);
-    }),
-  );
-  $("none").hidden = installed.length > 0;
-}
-
 function render() {
   $("import").disabled = working;
   $("cancel").hidden = !(working && cancellable);
   renderBooks();
-  renderInstalled();
 }
 
 async function refreshInstalled() {

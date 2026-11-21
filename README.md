@@ -6,11 +6,13 @@ A Koldron addon that turns rules data you already have (`.tar.gz` archives) into
 
 In **Settings → Rules**, under the pack list:
 
-1. **Import…** and pick a data archive, an images archive, or both at once. A file that's neither is refused.
+Needs DM's Koldron 0.8.2 or later: books are removed with the trash button in Settings → Rules, and the import's progress shows in each book's row there.
+
+1. **Add…** and pick a data archive, an images archive, or both at once. A file that's neither is refused.
 2. **Choose books**: every source in the data, grouped Books, Adventures and Other. Filter by name or abbreviation; Select all and Deselect all act on the books shown. Books this addon installed are ticked and marked *Installed (version)*; the last choice is remembered.
-3. **Import selected**. Keep Settings open while it runs: closing Settings stops the work, but the books already installed stay, so importing again picks up. **Cancel** stops it the same way.
-4. The result lists, per book, what was imported and what was skipped, or why the app refused the pack (the other books still import).
-5. **Imported books** lists this addon's packs; **Remove** takes one out (with its images) after you confirm.
+3. **Import selected** (beside Add…). Keep Settings open while it runs: closing Settings stops the work, but the books already installed stay, so importing again picks up. **Cancel** stops it the same way.
+4. The result, in place of the book list, lists per book what was imported and what was skipped, or why the app refused the pack (the other books still import).
+5. Each imported book is a pack in Settings → Rules; its trash button there removes it (with its images) after you confirm.
 
 An images archive can come with the data or later on its own: it adds the pictures of the monsters and magic items of the books already imported.
 

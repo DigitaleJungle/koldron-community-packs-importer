@@ -78,7 +78,7 @@ const $ = (id) => document.getElementById(id);
 const text = (id) => $(id).textContent;
 
 describe("the panel", () => {
-  it("picks archives, lists the books, imports the chosen ones with their images, and removes a pack", async () => {
+  it("picks archives, lists the books, and imports the chosen ones with their images in place of the list", async () => {
     $("import").click();
     await vi.waitFor(() => expect($("choose").hidden).toBe(false));
     const labels = [...$("books").querySelectorAll("label")].map((l) => l.textContent);
@@ -107,18 +107,13 @@ describe("the panel", () => {
     expect(put[2].map((f) => [f.path, new TextDecoder().decode(f.bytes)])).toEqual([["img/bestiary/xphb/goblin.webp", "png!"]]);
     expect(text("books")).toContain("Installed (2.10.0)");
     expect($("keep-open").hidden).toBe(true);
-
-    expect(text("installed")).toContain("Player's Handbook (2024)");
-    $("remove-5e-xphb").click();
-    expect(text("installed")).toContain("Remove Player's Handbook (2024) and its images?");
-    [...$("installed").querySelectorAll("button")].find((b) => b.textContent === "Remove").click();
-    await vi.waitFor(() => expect($("none").hidden).toBe(false));
-    expect(storage.packs).toEqual({});
-    expect(calls.some(([c, id]) => c === "packs.remove" && id === "5e-xphb")).toBe(true);
+    // The result in place of the book list.
+    expect([$("choose").hidden, $("start-group").hidden, $("results").hidden]).toEqual([true, true, false]);
   });
 
   it("reports a pack the app refuses, and a book with nothing to show, and carries on", async () => {
     refuse = "5e-xphb";
+    packs.length = 0; // removed in the app's Rules list meanwhile: Add… reads the packs again
     $("import").click();
     await vi.waitFor(() => expect(calls.filter(([c]) => c === "files.open")).toHaveLength(2));
     await vi.waitFor(() => expect([$("import").disabled, $("choose").hidden]).toEqual([false, false]));
