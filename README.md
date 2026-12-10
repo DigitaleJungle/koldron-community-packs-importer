@@ -35,7 +35,7 @@ Entries that copy another (`_copy`) are resolved across all sources, with the us
 
 ## Files
 
-- `ui/settings.html`, `settings.js`, `settings.css`, `base.css`: the panel.
+- `ui/settings.html`, `settings.js`, `settings.css`: the panel, on the app's stylesheet (`/_koldron/koldron.css`).
 - `ui/worker.js`: the work, in a worker built from `tar.js`, `md.js`, `copy.js`, `sources.js`, `convert.js`.
 - `ui/tar.js`: streaming `.tar.gz` reading. `ui/md.js`: entries text to Markdown. `ui/copy.js`: `_copy`. `ui/sources.js`: the book list. `ui/convert.js`: the converters and packs.
 - Tests: `ui/*.test.js` (`testkit.js` builds test archives). From the Koldron repo: `npx vitest run --root <this folder>`.

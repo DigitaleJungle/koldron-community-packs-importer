@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Community packs importer</title>
     <script src="theme.js"></script>
-    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="/_koldron/koldron.css" />
     <link rel="stylesheet" href="settings.css" />
     <script type="module" src="settings.js"></script>
   </head>
@@ -14,27 +14,27 @@
       <div class="row">
         <button type="button" id="import" class="btn">Add…</button>
         <span id="start-group" class="row" hidden>
-          <button type="button" id="start" class="btn primary">Import selected</button>
+          <button type="button" id="start" class="btn btn-primary">Import selected</button>
           <span id="count" class="muted" aria-live="polite"></span>
         </span>
         <span id="status" class="muted" role="status"></span>
-        <button type="button" id="cancel" class="btn small" hidden>Cancel</button>
+        <button type="button" id="cancel" class="btn btn-small" hidden>Cancel</button>
       </div>
       <p id="keep-open" class="muted" hidden>Keep Settings open while importing.</p>
       <p id="error" class="error" role="alert" hidden></p>
 
       <section id="choose" aria-labelledby="choose-title" hidden>
-        <h3 id="choose-title" class="subheading">Choose books</h3>
+        <h3 id="choose-title">Choose books</h3>
         <div class="row">
           <input type="search" id="filter" class="grow" placeholder="Name or abbreviation" aria-label="Filter books" />
-          <button type="button" id="select-all" class="btn small">Select all</button>
-          <button type="button" id="deselect-all" class="btn small">Deselect all</button>
+          <button type="button" id="select-all" class="btn btn-small">Select all</button>
+          <button type="button" id="deselect-all" class="btn btn-small">Deselect all</button>
         </div>
         <div id="books" class="settings-list"></div>
       </section>
 
       <section id="results" aria-labelledby="results-title" hidden>
-        <h3 id="results-title" class="subheading">Result</h3>
+        <h3 id="results-title">Result</h3>
         <ul id="report" class="report"></ul>
       </section>
 

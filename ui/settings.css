@@ -1,38 +1,7 @@
-/* The Settings → Rules panel: the dialog shows through, and the app sizes the frame to the content (ui.setHeight). */
-html,
-body {
-  height: auto;
-  background: transparent;
-}
-
-.settings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: 2px;
-}
-
-.settings section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
+/* The Settings → Rules panel; the rest of its look is the app's (/_koldron/koldron.css). */
 .title {
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-}
-
-.subheading {
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .grow {
@@ -69,11 +38,6 @@ body {
   gap: var(--space-2);
   min-height: var(--control-height-sm);
   cursor: pointer;
-}
-
-.book input {
-  margin: 0;
-  accent-color: var(--color-accent);
 }
 
 .book .name {
