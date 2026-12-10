@@ -2,8 +2,9 @@
   "api": 1,
   "id": "community-packs-importer",
   "name": "Community packs importer",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "license": "MPL-2.0",
+  "github": "https://github.com/DigitaleJungle/koldron-community-packs-importer",
   "permissions": ["packs:read", "packs:write", "files:read"],
   "settings": { "section": "rules", "entry": "ui/settings.html" }
 }
